@@ -1,6 +1,8 @@
 import asyncio
 from typing import Any
 
+import pytest
+
 from app.agents import memory_reflection as memory_reflection_module
 from app.agents.action_parser import ActionParserAgent
 from app.agents.director import DirectorAgent, DirectorProposalResponse
@@ -21,21 +23,25 @@ from app.schemas.chat import (
 from app.services.director_context import build_director_input
 
 
-def test_model_policy_production_pairings() -> None:
-    assert ModelPolicy.director_model() == "gpt-5.4-nano"
-    assert ModelPolicy.director_reasoning_effort() == "none"
+@pytest.mark.parametrize(
+    ("operation", "effort"),
+    [
+        ("narrator", "medium"),
+        ("action_parser", "none"),
+        ("summarizer", "none"),
+        ("campaign_title", "none"),
+        ("director", "none"),
+        ("memory_reflection", "none"),
+    ],
+)
+def test_model_policy_production_pairings(operation: str, effort: str) -> None:
+    assert getattr(ModelPolicy, f"{operation}_model")() == "gpt-6-luna"
+    assert getattr(ModelPolicy, f"{operation}_reasoning_effort")() == effort
 
-    assert ModelPolicy.memory_reflection_model() == "gpt-5.4-nano"
-    assert ModelPolicy.memory_reflection_reasoning_effort() == "none"
 
-    assert ModelPolicy.action_parser_model() == "gpt-5-nano"
-    assert ModelPolicy.action_parser_reasoning_effort() == "minimal"
-
-    assert ModelPolicy.summarizer_model() == "gpt-5-nano"
-    assert ModelPolicy.summarizer_reasoning_effort() == "minimal"
-
-    assert ModelPolicy.narrator_model() == "gpt-5-nano"
-    assert ModelPolicy.narrator_reasoning_effort() == "medium"
+def test_starter_ability_reasoning_effort() -> None:
+    # Starter abilities run on the Narrator model with their own effort.
+    assert ModelPolicy.starter_ability_reasoning_effort() == "none"
 
 
 def test_director_agent_passes_policy_reasoning_effort(monkeypatch: Any) -> None:
@@ -123,7 +129,7 @@ def test_action_parser_agent_passes_policy_reasoning_effort(monkeypatch: Any) ->
         )
     )
 
-    assert captured_kwargs["reasoning_effort"] == "minimal"
+    assert captured_kwargs["reasoning_effort"] == "none"
     assert captured_kwargs["reasoning_effort"] == ModelPolicy.action_parser_reasoning_effort()
 
 
@@ -150,7 +156,7 @@ def test_memory_summarizer_agent_passes_policy_reasoning_effort(monkeypatch: Any
         )
     )
 
-    assert captured_kwargs["reasoning_effort"] == "minimal"
+    assert captured_kwargs["reasoning_effort"] == "none"
     assert captured_kwargs["reasoning_effort"] == ModelPolicy.summarizer_reasoning_effort()
 
 

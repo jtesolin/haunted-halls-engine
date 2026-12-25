@@ -335,7 +335,7 @@ def test_starter_generation_uses_dedicated_bounded_reasoning_policy(monkeypatch)
     assert result.output.abilities[1].mechanics.effect == AbilityEffect.MOVE
     assert captured["response_model"] is StarterAbilityProviderGeneration
     assert captured["model"] == ModelPolicy.narrator_model()
-    assert captured["reasoning_effort"] == "minimal"
+    assert captured["reasoning_effort"] == "none"
     assert captured["reasoning_effort"] == ModelPolicy.starter_ability_reasoning_effort()
     assert captured["reasoning_effort"] != ModelPolicy.narrator_reasoning_effort()
     assert captured["max_output_tokens"] == 1600
@@ -351,6 +351,7 @@ def test_starter_generation_prompt_bounds_names_and_descriptions() -> None:
     for requirement in (
         "thematic, evocative name",
         "one to three short words",
+        "never use more than three words",
         "mechanically distinct",
         "retrieve",
         "toggle_open",

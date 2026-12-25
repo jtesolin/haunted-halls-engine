@@ -4,18 +4,18 @@ from openai.types.shared.reasoning_effort import ReasoningEffort
 
 
 class ModelPolicy:
-    NARRATOR: Literal["gpt-5-nano"] = "gpt-5-nano"
-    ACTION_PARSER: Literal["gpt-5-nano"] = "gpt-5-nano"
-    SUMMARIZER: Literal["gpt-5-nano"] = "gpt-5-nano"
-    CAMPAIGN_TITLE: Literal["gpt-5-nano"] = "gpt-5-nano"
-    MEMORY_REFLECTION: Literal["gpt-5.4-nano"] = "gpt-5.4-nano"
-    DIRECTOR: Literal["gpt-5.4-nano"] = "gpt-5.4-nano"
+    NARRATOR: Literal["gpt-6-luna"] = "gpt-6-luna"
+    ACTION_PARSER: Literal["gpt-6-luna"] = "gpt-6-luna"
+    SUMMARIZER: Literal["gpt-6-luna"] = "gpt-6-luna"
+    CAMPAIGN_TITLE: Literal["gpt-6-luna"] = "gpt-6-luna"
+    MEMORY_REFLECTION: Literal["gpt-6-luna"] = "gpt-6-luna"
+    DIRECTOR: Literal["gpt-6-luna"] = "gpt-6-luna"
 
     NARRATOR_REASONING_EFFORT: ReasoningEffort = "medium"
-    STARTER_ABILITY_REASONING_EFFORT: ReasoningEffort = "minimal"
-    ACTION_PARSER_REASONING_EFFORT: ReasoningEffort = "minimal"
-    SUMMARIZER_REASONING_EFFORT: ReasoningEffort = "minimal"
-    CAMPAIGN_TITLE_REASONING_EFFORT: ReasoningEffort = "minimal"
+    STARTER_ABILITY_REASONING_EFFORT: ReasoningEffort = "none"
+    ACTION_PARSER_REASONING_EFFORT: ReasoningEffort = "none"
+    SUMMARIZER_REASONING_EFFORT: ReasoningEffort = "none"
+    CAMPAIGN_TITLE_REASONING_EFFORT: ReasoningEffort = "none"
     MEMORY_REFLECTION_REASONING_EFFORT: ReasoningEffort = "none"
     DIRECTOR_REASONING_EFFORT: ReasoningEffort = "none"
 

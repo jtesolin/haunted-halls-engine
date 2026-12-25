@@ -216,10 +216,15 @@ checked. The limits become effective with the updated engine image deployment
 and production promotion. Isolated preview databases retain separate project
 counters; this is not an aggregate preview-wide or hard dollar budget.
 Quota-accounting redesign (#102) remains a separate follow-up. Campaign title
-generation (#103) now uses a dedicated `CampaignTitleGenerator` agent (nano model,
-minimal reasoning, 64-token output cap, premise, objective and opening text (#123; set once at creation) instead of a second
+generation (#103) now uses a dedicated `CampaignTitleGenerator` agent (`gpt-6-luna`,
+reasoning effort `none`, 64-token output cap, premise, objective and opening text (#123; set once at creation) instead of a second
 full Narrator call; it is reserved/finalized per call like every other model call
 and recorded under its own `CampaignTitleGenerator` agent name.
+
+All model-backed operations moved to `gpt-6-luna` after OpenAI retired the GPT-5
+nano models (#134); see the README for efforts, rates and cost estimation. Token
+limits and output caps are unchanged. Recurring model compatibility checks (#135)
+remain a follow-up.
 
 ## Preview environment status
 
