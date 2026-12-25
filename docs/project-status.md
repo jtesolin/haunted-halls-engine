@@ -221,10 +221,11 @@ reasoning effort `none`, 64-token output cap, premise, objective and opening tex
 full Narrator call; it is reserved/finalized per call like every other model call
 and recorded under its own `CampaignTitleGenerator` agent name.
 
-All model-backed operations moved to `gpt-6-luna` after OpenAI retired the GPT-5
-nano models (#134); see the README for efforts, rates and cost estimation. Token
-limits and output caps are unchanged. Recurring model compatibility checks (#135)
-remain a follow-up.
+All model-backed operations moved to `gpt-6-luna` (#134): OpenAI shut down
+`gpt-5-nano` on 2026-12-11 and scheduled `gpt-5.4-nano` for shutdown on
+2027-04-01. See the README for efforts, rates and cost estimation. Token limits
+and output caps are unchanged. Recurring model compatibility checks (#135) remain
+a follow-up.
 
 ## Preview environment status
 
