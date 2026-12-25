@@ -381,7 +381,7 @@ def test_no_client_provider_call_is_blocked_by_test_safety_boundary() -> None:
         asyncio.run(
             model_client.generate_text(
                 messages=[{"role": "user", "content": "no network"}],
-                reasoning_effort="minimal",
+                reasoning_effort="none",
                 model="test",
                 max_output_tokens=10,
                 timeout=1,

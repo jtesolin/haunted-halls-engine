@@ -90,7 +90,7 @@ class ModelClient:
         model: str,
         max_output_tokens: int,
         timeout: int,
-        retry_reasoning_effort: ReasoningEffort = "minimal",
+        retry_reasoning_effort: ReasoningEffort = "none",
         return_usage: Literal[False] = False,
     ) -> str: ...
 
@@ -103,7 +103,7 @@ class ModelClient:
         model: str,
         max_output_tokens: int,
         timeout: int,
-        retry_reasoning_effort: ReasoningEffort = "minimal",
+        retry_reasoning_effort: ReasoningEffort = "none",
         return_usage: Literal[True],
     ) -> ModelCallResult[str]: ...
 
@@ -115,7 +115,7 @@ class ModelClient:
         model: str,
         max_output_tokens: int,
         timeout: int,
-        retry_reasoning_effort: ReasoningEffort = "minimal",
+        retry_reasoning_effort: ReasoningEffort = "none",
         return_usage: bool = False,
     ) -> str | ModelCallResult[str]:
         client = self._get_client()

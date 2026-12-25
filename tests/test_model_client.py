@@ -105,7 +105,7 @@ def test_generate_text_uses_responses_create_and_maps_options(monkeypatch) -> No
     result = asyncio.run(
         model_client.generate_text(
             messages=[{"role": "user", "content": "hello"}],
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=123,
             timeout=9,
@@ -134,7 +134,7 @@ def test_generate_text_retries_on_incomplete_with_no_text(monkeypatch) -> None:
     result = asyncio.run(
         model_client.generate_text(
             messages=[{"role": "user", "content": "hello"}],
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=220,
             timeout=9,
@@ -144,7 +144,7 @@ def test_generate_text_retries_on_incomplete_with_no_text(monkeypatch) -> None:
     assert result == "Recovered output"
     assert fake_client.responses.call_count == 2
     assert fake_client.responses.last_kwargs is not None
-    assert fake_client.responses.last_kwargs["reasoning"] == {"effort": "minimal"}
+    assert fake_client.responses.last_kwargs["reasoning"] == {"effort": "none"}
 
 
 def test_generate_text_maps_assistant_turns_as_output_text(monkeypatch) -> None:
@@ -159,7 +159,7 @@ def test_generate_text_maps_assistant_turns_as_output_text(monkeypatch) -> None:
                 {"role": "assistant", "content": "You hear distant chains."},
                 {"role": "user", "content": "I light a torch."},
             ],
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=220,
             timeout=9,
@@ -198,7 +198,7 @@ def test_generate_text_extracts_text_from_output_chunks(monkeypatch) -> None:
     result = asyncio.run(
         model_client.generate_text(
             messages=[{"role": "user", "content": "hello"}],
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=220,
             timeout=9,
@@ -216,7 +216,7 @@ def test_generate_text_fails_when_client_unavailable(monkeypatch) -> None:
         asyncio.run(
             model_client.generate_text(
                 messages=[{"role": "user", "content": "hello"}],
-                reasoning_effort="minimal",
+                reasoning_effort="none",
                 model="gpt-test",
                 max_output_tokens=220,
                 timeout=9,
@@ -233,7 +233,7 @@ def test_generate_text_fails_when_provider_returns_no_text(monkeypatch) -> None:
         asyncio.run(
             model_client.generate_text(
                 messages=[{"role": "user", "content": "hello"}],
-                reasoning_effort="minimal",
+                reasoning_effort="none",
                 model="gpt-test",
                 max_output_tokens=220,
                 timeout=9,
@@ -259,7 +259,7 @@ def test_generate_text_retry_reports_the_combined_billed_usage(monkeypatch) -> N
     result = asyncio.run(
         model_client.generate_text(
             messages=[{"role": "user", "content": "hello"}],
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=220,
             timeout=9,
@@ -281,7 +281,7 @@ def test_generate_text_failed_retry_carries_the_combined_usage(monkeypatch) -> N
         asyncio.run(
             model_client.generate_text(
                 messages=[{"role": "user", "content": "hello"}],
-                reasoning_effort="minimal",
+                reasoning_effort="none",
                 model="gpt-test",
                 max_output_tokens=220,
                 timeout=9,
@@ -313,7 +313,7 @@ def test_generate_text_retry_provider_error_carries_the_first_calls_usage(monkey
         asyncio.run(
             model_client.generate_text(
                 messages=[{"role": "user", "content": "hello"}],
-                reasoning_effort="minimal",
+                reasoning_effort="none",
                 model="gpt-test",
                 max_output_tokens=220,
                 timeout=9,
@@ -355,7 +355,7 @@ def test_generate_structured_uses_responses_parse(monkeypatch) -> None:
         model_client.generate_structured(
             messages=[{"role": "user", "content": "hello"}],
             response_model=_ActionPayload,
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=64,
             timeout=7,
@@ -377,7 +377,7 @@ def test_generate_structured_returns_none_when_output_not_parsed(monkeypatch) ->
         model_client.generate_structured(
             messages=[{"role": "user", "content": "hello"}],
             response_model=_ActionPayload,
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=64,
             timeout=7,
@@ -399,7 +399,7 @@ def test_generate_structured_preserves_incomplete_response_metadata_and_usage(
         model_client.generate_structured(
             messages=[{"role": "user", "content": "hello"}],
             response_model=_ActionPayload,
-            reasoning_effort="minimal",
+            reasoning_effort="none",
             model="gpt-test",
             max_output_tokens=800,
             timeout=7,
@@ -418,3 +418,73 @@ def test_generate_structured_preserves_incomplete_response_metadata_and_usage(
         reasoning_output_tokens=48,
         total_tokens=210,
     )
+
+
+def test_generate_text_retry_defaults_to_an_effort_luna_supports(monkeypatch) -> None:
+    model_client = ModelClient()
+    fake_client = _FakeClient([_IncompleteResponseNoText(), _ResponseWithText("Recovered")])
+    monkeypatch.setattr(model_client, "_get_client", lambda: fake_client)
+
+    asyncio.run(
+        model_client.generate_text(
+            messages=[{"role": "user", "content": "hello"}],
+            reasoning_effort="medium",
+            model="gpt-test",
+            max_output_tokens=500,
+            timeout=9,
+        )
+    )
+
+    assert fake_client.responses.last_kwargs is not None
+    assert fake_client.responses.last_kwargs["reasoning"] == {"effort": "none"}
+    assert fake_client.responses.last_kwargs["max_output_tokens"] == 500
+
+
+def test_generate_text_refusal_fails_once_and_keeps_usage(monkeypatch) -> None:
+    model_client = ModelClient()
+    refusal = _usage_response(
+        _ResponseWithOutput([_OutputItem([SimpleNamespace(refusal="No.")])]),  # type: ignore[list-item]
+        40,
+        5,
+    )
+    fake_client = _FakeClient(refusal)
+    monkeypatch.setattr(model_client, "_get_client", lambda: fake_client)
+
+    with pytest.raises(RuntimeError, match="returned no text output") as exc_info:
+        asyncio.run(
+            model_client.generate_text(
+                messages=[{"role": "user", "content": "hello"}],
+                reasoning_effort="none",
+                model="gpt-test",
+                max_output_tokens=64,
+                timeout=9,
+            )
+        )
+
+    assert fake_client.responses.call_count == 1
+    assert exc_info.value.usage == ModelUsage(  # type: ignore[attr-defined]
+        input_tokens=40, output_tokens=5, total_tokens=45
+    )
+
+
+def test_generate_structured_sends_the_requested_configuration(monkeypatch) -> None:
+    model_client = ModelClient()
+    fake_client = _FakeClient(_ParsedResponse(_ActionPayload(action="move")))
+    monkeypatch.setattr(model_client, "_get_client", lambda: fake_client)
+
+    asyncio.run(
+        model_client.generate_structured(
+            messages=[{"role": "user", "content": "hello"}],
+            response_model=_ActionPayload,
+            reasoning_effort="none",
+            model="gpt-test",
+            max_output_tokens=128,
+            timeout=7,
+        )
+    )
+
+    kwargs = fake_client.responses.last_kwargs
+    assert kwargs is not None
+    assert kwargs["reasoning"] == {"effort": "none"}
+    assert kwargs["max_output_tokens"] == 128
+    assert kwargs["timeout"] == 7

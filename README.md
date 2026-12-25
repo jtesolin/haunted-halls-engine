@@ -54,6 +54,48 @@ databases each have their own allowance, not a shared preview-wide budget.
 The token allowance is a testing-budget approximation, not a hard dollar cap.
 Quota-accounting redesign (#102) and campaign title generation (#103) are out of scope.
 
+## Models and estimated cost
+
+Every model-backed operation uses `gpt-6-luna` (`app/guardrails/model_policy.py`).
+`gpt-5-nano` was shut down on 2026-12-11 and `gpt-5.4-nano` shuts down on 2027-04-01.
+
+| Operation | Reasoning effort | Max output tokens |
+|---|---|---:|
+| Narrator | `medium` | 500 |
+| Action Parser | `none` | 320 |
+| Starter Ability | `none` | 1600 |
+| Summarizer | `none` | 180 |
+| Campaign Title | `none` | 64 |
+| Director | `none` | 128 |
+| Memory Reflection | `none` | 180 |
+
+Text retries use `none`. `minimal` is not supported by this model.
+
+Standard rates per 1M tokens, checked 2026-12-25, for requests up to 272,000 input
+tokens: $0.10 uncached input, $0.01 cached input, $0.125 cache write (30 minutes)
+and $0.50 output. Cache-write tokens are part of input tokens and are billed at the
+write rate instead of the uncached rate. Reasoning tokens are part of output tokens.
+See the [pricing page](https://developers.openai.com/api/docs/pricing).
+
+Estimate spend from the usage ledger (PostgreSQL or SQLite):
+
+```sql
+SELECT SUM(
+  (actual_input_tokens - COALESCE(cached_input_tokens, 0)
+     - COALESCE(cache_write_input_tokens, 0)) * 0.10
+  + COALESCE(cached_input_tokens, 0) * 0.01
+  + COALESCE(cache_write_input_tokens, 0) * 0.125
+  + actual_output_tokens * 0.50
+) / 1000000.0 AS estimated_usd
+FROM model_requests
+WHERE model = 'gpt-6-luna'
+  AND actual_input_tokens IS NOT NULL AND actual_output_tokens IS NOT NULL;
+```
+
+Rows without recorded usage are excluded, so their cost is unknown, not zero. The
+model filter keeps these rates off rows for earlier models. The ledger's
+`cost_estimate` column is not populated.
+
 ## Database Migrations
 
 SQLAlchemy Core is the engine persistence layer. SQLite remains the default lightweight local database for direct development and testing. PostgreSQL is now a supported backend and is the database used by the Docker Compose stack.
